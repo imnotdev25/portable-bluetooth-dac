@@ -12,6 +12,7 @@ A battery-powered Bluetooth headphone DAC built around an ESP32-WROOM-32E module
 | Schematic and BOM | [Schematic PDF](revisions/rev-033A-pcb-lab/verification/schematic.pdf) · [BOM CSV](revisions/rev-033A-pcb-lab/bom.csv) · [Assembly placement CSV](revisions/rev-033A-pcb-lab/verification/placement.csv) |
 | Review manufacturing package | [Gerbers and plated/non-plated drills](revisions/rev-033A-pcb-lab/Rev-033A-PCB-LAB-Gerbers-REVIEW.zip) · [Gerber verification](revisions/rev-033A-pcb-lab/verification/gerbers.txt) |
 | Current 75 × 51.1 × 22 mm enclosure | [Print and assembly notes](enclosure-033A-stacked-22/README.md) · [Bambu Studio project](enclosure-033A-stacked-22/DAC-033A-stacked-22-Bambu.3mf) · [OpenSCAD source](enclosure-033A-stacked-22/DAC-033A-stacked-22.scad) |
+| Player firmware | [ESP32 firmware source and flashing guide](firmware/) · [Firmware downloads](https://github.com/imnotdev25/portable-bluetooth-dac/releases) |
 | Design history | [33 numbered PCB revisions](revisions/README.md) and [six enclosure revisions](#enclosure-revisions) |
 
 ![Rev 033A PCB](revisions/rev-033A-pcb-lab/verification/top.png)
@@ -24,7 +25,7 @@ A battery-powered Bluetooth headphone DAC built around an ESP32-WROOM-32E module
 - **Charging and protection.** The six-contact USB-C receptacle is for 5 V charging, with separate 5.1 kΩ CC pull-downs. The design uses a TP4056-style charger, a DW01-family protection IC and dual MOSFET, with USB insertion inhibiting playback. Donor IC markings, package compatibility, thresholds and charge behavior still require verification.
 - **Assembly decision after the Rev 033A export.** Fit 5.1 kΩ ±1% at R42 if the specified 5.00 kΩ part is unavailable. The historical KiCad BOM retains 5.00 kΩ. The TP4056 reference formula estimates about 235 mA with 5.1 kΩ. Measure the actual donor charger on a suitable battery simulator before connecting a cell. The design has no cell-temperature sensing.
 
-The archived firmware includes a [power-button and status LED demo](revisions/rev-033A-pcb-lab/firmware/power-demo/) and tests. A complete Bluetooth audio firmware release is outside the archived demo.
+The current player app lives in [firmware/](firmware/). It implements Bluetooth Classic A2DP receive, I²S playback, pairing, mute sequencing and POWER standby. The revision folders retain the earlier [power-button and LED demo](revisions/rev-033A-pcb-lab/firmware/power-demo/) and tests. GitHub Actions builds the app and packages flash images for firmware tags. The player still needs bench validation on a populated board.
 
 ## PCB revisions and verification
 
@@ -46,6 +47,8 @@ Rev 033A adapts the two-layer board to the checked PCB LAB manufacturing limits.
 The current enclosure takes a 34 × 22 × 9 mm wrapped battery envelope with a 1 mm tape allowance. The lid has two button caps, four ESP32 vents, and concealed nuts for M3 bolts inserted from below. External openings are for USB-C and the headphone plug. The 1.6 mm allowance over the pouch includes underside parts, solder and insulation. Check actual component heights, plug fit, and battery clearance on a first print.
 
 Print one base, one lid and two caps. The supplied 3MF uses an A1 mini 0.4 mm placeholder. Select your actual printer and PETG profile before slicing. Starting settings are 0.20 mm layers, four walls and 20% gyroid infill. A full shell set is estimated at 28–29 g of PETG before purge or brim. Use the slicer for the exact estimate.
+
+![Exploded render of the 22 mm enclosure](enclosure-033A-stacked-22/case-preview.png)
 
 ![22 mm enclosure with battery under the PCB](enclosure-033A-stacked-22/battery-stack.png)
 

@@ -1,0 +1,70 @@
+name: ESP32 firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ['firmware-v*']
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install build tools
+        run: python -m pip install -r firmware/requirements-build.txt
+      - name: Verify button and LED behavior
+        shell: bash
+        run: |
+          for name in power_button status_led; do
+            cc -std=c11 -Wall -Wextra -Werror -Ifirmware/src "firmware/tests/test_$name.c" -o "$RUNNER_TEMP/test_$name"
+            "$RUNNER_TEMP/test_$name"
+          done
+      - name: Build Rev 033A firmware
+        run: pio run --project-dir firmware -e rev033a
+      - name: Package flash images
+        run: bash firmware/tools/package-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dac-rev033a-esp32
+          path: firmware/dist/*
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/firmware-v')
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-dac-rev033a-esp32
+          path: dist
+      - name: Publish firmware to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/* --verify-tag --prerelease \
+              --title "Rev 033A ESP32 firmware $RELEASE_TAG" \
+              --notes "Prototype firmware. The full image flashes at 0x0 on a 4 MB ESP32-WROOM-32E. See firmware/README.md for UART wiring, bring-up behavior and known limits."
+          fi

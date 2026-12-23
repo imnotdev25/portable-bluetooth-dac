@@ -1,0 +1,203 @@
+#include <Arduino.h>
+#include <BluetoothA2DPSink.h>
+#include <driver/gpio.h>
+#include <driver/rtc_io.h>
+#include <esp_sleep.h>
+
+#include "power_button.h"
+#include "status_led.h"
+
+namespace {
+constexpr gpio_num_t powerPin = GPIO_NUM_34;  // External pull-up on Rev 033A.
+constexpr gpio_num_t mutePin = GPIO_NUM_33;   // LOW mutes both audio ICs.
+constexpr int audioEnablePin = 23;
+constexpr int pairPin = 32;
+constexpr int bitClockPin = 25;
+constexpr int wordClockPin = 26;
+constexpr int dataOutPin = 27;
+constexpr uint32_t pairWindowMs = 120000;
+constexpr uint32_t unmuteDelayMs = 120;
+constexpr uint32_t frameTimeoutMs = 250;
+constexpr uint32_t buttonDebounceMs = 40;
+
+BluetoothA2DPSink sink;
+dac_button powerButton;
+portMUX_TYPE audioLock = portMUX_INITIALIZER_UNLOCKED;
+
+struct AudioState {
+    bool connected = false;
+    bool streaming = false;
+    bool receiving = false;
+    bool stopping = false;
+    uint32_t firstFrame = 0;
+    uint32_t lastFrame = 0;
+};
+AudioState audio;
+
+bool started = false;
+bool pairing = false;
+uint32_t pairingSince = 0;
+bool pairSample = false;
+bool pairStable = false;
+uint32_t pairChanged = 0;
+
+void setLowOutput(int pin) {
+    digitalWrite(pin, LOW);
+    pinMode(pin, OUTPUT);
+}
+
+void powerOffAudio() {
+    setLowOutput(mutePin);
+    setLowOutput(bitClockPin);
+    setLowOutput(wordClockPin);
+    setLowOutput(dataOutPin);
+    setLowOutput(audioEnablePin);
+}
+
+void connectionChanged(esp_a2d_connection_state_t state, void *) {
+    portENTER_CRITICAL(&audioLock);
+    audio.connected = state == ESP_A2D_CONNECTION_STATE_CONNECTED;
+    if (!audio.connected) {
+        audio.streaming = false;
+        audio.receiving = false;
+        gpio_set_level(mutePin, 0);
+    }
+    portEXIT_CRITICAL(&audioLock);
+}
+
+void audioChanged(esp_a2d_audio_state_t state, void *) {
+    portENTER_CRITICAL(&audioLock);
+    audio.streaming = state == ESP_A2D_AUDIO_STATE_STARTED;
+    audio.receiving = false;
+    gpio_set_level(mutePin, 0);
+    portEXIT_CRITICAL(&audioLock);
+}
+
+void receivedAudio() {
+    portENTER_CRITICAL(&audioLock);
+    if (audio.streaming && !audio.stopping) {
+        const uint32_t now = millis();
+        if (!audio.receiving || now - audio.lastFrame >= frameTimeoutMs) {
+            audio.firstFrame = now;
+        }
+        audio.receiving = true;
+        audio.lastFrame = now;
+    }
+    portEXIT_CRITICAL(&audioLock);
+}
+
+void muteForShutdown() {
+    portENTER_CRITICAL(&audioLock);
+    audio.stopping = true;
+    gpio_set_level(mutePin, 0);
+    portEXIT_CRITICAL(&audioLock);
+    digitalWrite(DAC_STATUS_LED_GPIO, LOW);
+}
+
+void openPairingWindow() {
+    sink.set_discoverability(ESP_BT_GENERAL_DISCOVERABLE);
+    pairingSince = millis();
+    pairing = true;
+    Serial.println("Pairing available for 2 minutes: Portable DAC");
+}
+
+void startPlayer() {
+    pinMode(pairPin, INPUT_PULLUP);
+    pairSample = pairStable = digitalRead(pairPin) == LOW;
+    pairChanged = millis();
+
+    digitalWrite(audioEnablePin, HIGH);
+    delay(20);  // Keep XSMT low during analog rail startup.
+    i2s_pin_config_t pins{};
+    pins.mck_io_num = I2S_PIN_NO_CHANGE;
+    pins.bck_io_num = bitClockPin;
+    pins.ws_io_num = wordClockPin;
+    pins.data_out_num = dataOutPin;
+    pins.data_in_num = I2S_PIN_NO_CHANGE;
+    sink.set_pin_config(pins);
+    sink.set_on_connection_state_changed(connectionChanged);
+    sink.set_on_audio_state_changed(audioChanged);
+    sink.set_on_data_received(receivedAudio);
+    sink.start("Portable DAC", false);
+    sink.set_volume(25);  // Conservative startup level. Adjust on the source device.
+    started = true;
+    openPairingWindow();
+}
+
+void pollPairButton(bool connected, uint32_t now) {
+    const bool down = digitalRead(pairPin) == LOW;
+    if (down != pairSample) {
+        pairSample = down;
+        pairChanged = now;
+    }
+    if (down != pairStable && now - pairChanged >= buttonDebounceMs) {
+        pairStable = down;
+        if (down) {
+            if (connected) sink.disconnect();
+            openPairingWindow();
+        }
+    }
+    if (pairing && now - pairingSince >= pairWindowMs) {
+        sink.set_discoverability(ESP_BT_NON_DISCOVERABLE);
+        pairing = false;
+    }
+}
+
+void updatePlayer() {
+    portENTER_CRITICAL(&audioLock);
+    const uint32_t now = millis();
+    const bool playing = audio.connected && audio.streaming && audio.receiving &&
+                         now - audio.lastFrame < frameTimeoutMs;
+    const bool ready = playing && now - audio.firstFrame >= unmuteDelayMs &&
+                       !audio.stopping;
+    gpio_set_level(mutePin, ready);
+    const bool connected = audio.connected;
+    portEXIT_CRITICAL(&audioLock);
+
+    static bool previousConnected = false;
+    static bool previousPlaying = false;
+    static uint32_t ledStateSince = 0;
+    if (connected != previousConnected || playing != previousPlaying) {
+        ledStateSince = now;
+        previousConnected = connected;
+        previousPlaying = playing;
+    }
+    const bool showStatus = connected || pairing;
+    digitalWrite(DAC_STATUS_LED_GPIO,
+                 dac_status_led_level(showStatus, connected, playing, now - ledStateSince));
+    pollPairButton(connected, now);
+}
+
+[[noreturn]] void enterStandby() {
+    muteForShutdown();
+    if (started) {
+        delay(30);  // Give the DAC time to ramp down before removing I²S clocks.
+        sink.end(false);
+    }
+    powerOffAudio();
+    ESP_ERROR_CHECK(esp_sleep_enable_ext0_wakeup(powerPin, 0));
+    esp_deep_sleep_start();
+    __builtin_unreachable();
+}
+}  // namespace
+
+void setup() {
+    powerOffAudio();
+    setLowOutput(DAC_STATUS_LED_GPIO);
+    Serial.begin(115200);
+    const bool buttonWake = esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0;
+    if (buttonWake) ESP_ERROR_CHECK(rtc_gpio_deinit(powerPin));
+    pinMode(powerPin, INPUT);
+    powerButton = dac_boot(buttonWake, digitalRead(powerPin) == LOW, millis());
+    if (buttonWake) startPlayer();
+}
+
+void loop() {
+    switch (dac_tick(&powerButton, digitalRead(powerPin) == LOW, millis())) {
+        case DAC_MUTE: muteForShutdown(); break;
+        case DAC_SLEEP: enterStandby();
+        case DAC_NONE: break;
+    }
+    if (started && powerButton.phase != DAC_OFF_RELEASE) updatePlayer();
+    delay(10);
+}
