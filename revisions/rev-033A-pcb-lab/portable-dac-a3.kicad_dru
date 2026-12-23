@@ -1,0 +1,4 @@
+(version 1)
+(rule "PCB LAB via clearance"
+ (condition "A.Type == 'Via' || B.Type == 'Via'")
+ (constraint clearance (min 0.15mm)))

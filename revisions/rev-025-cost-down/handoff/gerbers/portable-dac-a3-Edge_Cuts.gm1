@@ -1,0 +1,23 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,10.0.9*%
+%TF.CreationDate,2026-12-21T20:10:18+05:30*%
+%TF.ProjectId,portable-dac-a3,706f7274-6162-46c6-952d-6461632d6133,025*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Profile,NP*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 10.0.9) date 2026-12-21 20:10:18*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%TA.AperFunction,Profile*%
+%ADD10C,0.100000*%
+%TD*%
+G04 APERTURE END LIST*
+D10*
+X43000000Y-50000000D02*
+X108000000Y-50000000D01*
+X108000000Y-95000000D01*
+X43000000Y-95000000D01*
+X43000000Y-50000000D01*
+M02*

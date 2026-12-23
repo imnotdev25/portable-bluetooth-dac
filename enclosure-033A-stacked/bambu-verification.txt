@@ -1,0 +1,10 @@
+Wrote DAC-033A-stacked-Bambu.3mf
+  geometry : 5740 vertices, 11528 triangles
+  printer  : Bambu Lab A1 mini 0.4 nozzle
+  process  : 0.20mm Standard @BBL A1M
+  identity : built-in table (Bambu Studio profiles not installed; every override flagged)
+  filament : Bambu PLA Basic @BBL A1M  (printer default - user can change)
+  modified : enable_support;layer_height;sparse_infill_density;sparse_infill_pattern;wall_loops
+  settings : 18 keys in project_settings.config (lean: IDs + overrides only)
+  placed   : 75 x 134mm centred at (90.0, 90.0)  (scatter off)
+  verify   : OK - structure + OpenSCAD/lib3mf round trip, size 75.00 x 134.50 x 16.90 mm matches

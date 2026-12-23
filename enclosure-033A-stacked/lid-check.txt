@@ -1,0 +1,1 @@
+PASS four closed fastener locations, closed programming locations, two button openings and four ESP32 vents.

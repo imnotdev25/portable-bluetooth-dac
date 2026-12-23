@@ -1,0 +1,3 @@
+Ref,Rev 031,Rev 032,Side,Function
+R42,10k 1%,5.00k 1%,Top,PROG nominal 250 mA
+R48,DNP,0R fitted,Bottom,Enable charging on USB

@@ -1,0 +1,2 @@
+032A to 033A, identical pin nets 326 terminals 98 nets
+PASS all 107 part references, placements, sides, rotations, values and BOM fields excluding footprint identifiers unchanged.

@@ -1,0 +1,17 @@
+G04 PRELIMINARY MECHANICAL REVIEW ONLY - DO NOT FABRICATE*
+G04 Portable Bluetooth DAC A2 - owned breakout carrier assumption*
+%FSLAX35Y35*%
+%MOMM*%
+%TF.FileFunction,Profile,NP*%
+%TF.SameCoordinates,PortableDAC-A2-MechanicalReview*%
+%LPD*%
+%ADD10C,0.10000*%
+G01*
+D10*
+G04 72 by 44 mm closed planning perimeter*
+X0Y0D02*
+X7200000Y0D01*
+X7200000Y4400000D01*
+X0Y4400000D01*
+X0Y0D01*
+M02*

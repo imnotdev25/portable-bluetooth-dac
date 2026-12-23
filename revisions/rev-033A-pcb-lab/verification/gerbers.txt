@@ -1,0 +1,19 @@
+portable-dac-a3-B_Cu.gbl 762 objects ((43.5005, -84.4995), (107.4995, -50.5005))
+portable-dac-a3-B_Mask.gbs 179 objects ((45.05, -83.27499999999999), (106.0, -51.72))
+Minimum separate mask gap 0.22 mm. Overlapping opening pairs at U4 ground pad 0
+portable-dac-a3-B_Silkscreen.gbo 191 objects ((58.614999999999995, -83.39750000000001), (103.83500000000001, -52.775))
+Silk stroke 0.15 mm
+portable-dac-a3-Edge_Cuts.gm1 4 objects ((42.95, -85.05), (108.05, -49.95))
+Closed rectangular outline, 65 x 35 mm at stroke centre
+portable-dac-a3-F_Cu.gtl 724 objects ((43.5005, -84.4995), (107.4995, -50.5005))
+portable-dac-a3-F_Mask.gts 220 objects ((44.5, -83.85), (106.0, -51.525))
+Minimum separate mask gap 0.2 mm. Overlapping opening pairs at U4 ground pad 24
+portable-dac-a3-F_Silkscreen.gto 199 objects ((44.025, -83.325), (106.075, -50.587295))
+Silk stroke 0.15 mm
+portable-dac-a3-NPTH.drl 5 objects ((45.05, -80.05), (105.9, -52.4))
+portable-dac-a3-PTH.drl 128 objects ((46.138000000000005, -82.863), (105.55, -51.266000000000005))
+4 J6 plated slots 0.80 x 1.40 mm. All centres match 032A.
+Smallest finished hole edge gap 0.362971 mm
+128 plated drill and slot centres aligned to copper, min nominal ring 0.150 mm
+128 plated drill and slot centres aligned to copper, min nominal ring 0.150 mm
+PASS Rev-033A-PCB-LAB-Gerbers-REVIEW.zip 9 matched files, SHA256 30a9c5e9be8617c02ac4bdfc62d891044c4d40a6e4aec8283770340b63e6dd12

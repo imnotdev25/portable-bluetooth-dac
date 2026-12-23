@@ -1,0 +1,11 @@
+OpenSCAD: OpenSCAD version 2021.01 (/private/tmp/dac-openscad-runtime/OpenSCAD-2021.01.app/Contents/MacOS/OpenSCAD)
+PASS  assembly            view       compiles
+PASS  base                printable  78.0 x 48.0 x 14.8 mm, 1 body, 16905 mm3, overhang>45deg 0 mm2, flat ceilings 0 mm2, first layer 1 region 37.3 cm2 -> DAC-033A-base.stl
+PASS  lid                 printable  78.0 x 48.0 x 9.6 mm, 1 body, 11648 mm3, overhang>45deg 0 mm2, flat ceilings 0 mm2, first layer 1 region 35.3 cm2 -> DAC-033A-lid.stl
+PASS  plunger             printable  8.0 x 8.0 x 5.2 mm, 1 body, 159 mm3, overhang>45deg 0 mm2, flat ceilings 0 mm2, first layer 1 region 0.5 cm2 -> DAC-033A-plunger.stl
+PASS  clash_base_pcb      clash      empty (no collision)
+PASS  clash_base_battery  clash      empty (no collision)
+PASS  clash_lid_pcb       clash      empty (no collision)
+PASS  clash_lid_plungers  clash      empty (no collision)
+PASS  clash_case_halves   clash      empty (no collision)
+GATE: PASS (9 of 9 parts pass)

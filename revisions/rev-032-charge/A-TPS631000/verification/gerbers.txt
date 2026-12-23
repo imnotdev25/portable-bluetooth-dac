@@ -1,0 +1,13 @@
+Rev 032A   REVIEW ONLY
+Gerbonara readback in mm. Profile stroke extends 0.05 mm either side of nominal centreline.
+portable-dac-a3-B_Cu.gbl   762 objects   bounds ((43.5005, -84.4995), (107.4995, -50.5005))
+portable-dac-a3-B_Mask.gbs   179 objects   bounds ((45.05, -83.27499999999999), (106.0, -51.75))
+portable-dac-a3-B_Silkscreen.gbo   191 objects   bounds ((58.629999999999995, -83.38250000000001), (103.82000000000001, -52.79))
+PASS 65.0 x 35.0 mm closed rectangular edge centreline
+portable-dac-a3-Edge_Cuts.gm1   4 objects   bounds ((42.95, -85.05), (108.05, -49.95))
+portable-dac-a3-F_Cu.gtl   724 objects   bounds ((43.5005, -84.4995), (107.4995, -50.5005))
+portable-dac-a3-F_Mask.gts   220 objects   bounds ((44.5, -83.85), (106.0, -51.525))
+portable-dac-a3-F_Silkscreen.gto   199 objects   bounds ((44.04, -83.31), (106.06, -50.603854999999996))
+portable-dac-a3-NPTH.drl   5 objects   bounds ((45.05, -80.05), (105.9, -52.4))
+portable-dac-a3-PTH.drl   128 objects   bounds ((46.163000000000004, -82.83800000000001), (105.55, -51.291000000000004))
+PASS Rev-032A-TPS631000-Gerbers-REVIEW.zip 9 files, CRC and byte comparison. SHA256 95a401a76bb61ba34995a6890f23d935951d2b417a12b9a5e70024b2b4b71e3d

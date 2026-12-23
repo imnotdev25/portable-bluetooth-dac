@@ -1,0 +1,15 @@
+Edge centerline mm 65.0 35.0
+Via diameter/drill mm Counter({(0.6, 0.3): 98})
+On-pad via drill review
+/SYS 10 pads 1 groups  width:length in mm {0.2: 47.03, 0.45: 6.77, 0.8: 4.24}
+/V3V3 26 pads 1 groups  width:length in mm {0.2: 73.64, 0.2498: 2.57, 0.45: 49.74, 0.8: 9.05}
+/GND 108 pads 1 groups  width:length in mm {0.2: 424.88}
+/CELL_POS 5 pads 1 groups  width:length in mm {0.2: 32.78, 0.8: 7.7}
+/CELL_NEG 5 pads 1 groups  width:length in mm {0.2: 6.97, 0.45: 5.9, 0.8: 12.09, 0.3998: 0.86}
+/VBUS 6 pads 1 groups  width:length in mm {0.2: 33.21, 0.8: 5.71, 0.45: 0.73}
+/USB_VBUS_RAW 6 pads 1 groups  width:length in mm {0.45: 21.23, 0.2: 8.1}
+/SW_L1 2 pads 1 groups  width:length in mm {0.45: 6.03, 0.25: 0.5}
+/SW_L2 2 pads 1 groups  width:length in mm {0.45: 5.42, 0.25: 0.5}
+/I2S_DIN 2 pads 1 groups  width:length in mm {0.2: 7.25}
+/I2S_LRCK 2 pads 1 groups  width:length in mm {0.2: 19.18}
+/I2S_BCK 2 pads 1 groups  width:length in mm {0.2: 99.76}

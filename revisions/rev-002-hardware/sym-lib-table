@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "PortableDAC")(type "KiCad")(uri "${KIPRJMOD}/PortableDAC.kicad_sym")(options "")(descr "A3 project-local schematic symbols"))
+)

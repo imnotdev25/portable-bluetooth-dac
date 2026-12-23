@@ -1,0 +1,112 @@
+{
+  "U10": [
+    "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+    "TPS22919DCKR",
+    "70d60402-8500-5c33-9dc2-773fca2805ee",
+    [
+      77.8,
+      75.2,
+      0,
+      1
+    ]
+  ],
+  "R57": [
+    "Resistor_SMD:R_0603_1608Metric",
+    "100k",
+    "249ad708-a121-523f-bfbb-f36ba0ad3177",
+    [
+      73.4,
+      76.8,
+      0,
+      1
+    ]
+  ],
+  "C46": [
+    "Capacitor_SMD:C_0603_1608Metric",
+    "1u X7R 10V",
+    "41c470c5-e66c-5be4-8142-1491363c2c37",
+    [
+      76.3,
+      71.9,
+      90,
+      1
+    ]
+  ],
+  "Q4": [
+    "Package_TO_SOT_SMD:SOT-23",
+    "AO3401A pass",
+    "99f4c557-f5d2-56e4-8779-5dbd9b3a65d3",
+    [
+      97.3,
+      62.4,
+      90,
+      1
+    ]
+  ],
+  "Q5": [
+    "Package_TO_SOT_SMD:SOT-23",
+    "AO3401A sense",
+    "eef79c53-60a2-58a4-8de6-51c3cf3e3a70",
+    [
+      103,
+      58.95,
+      0,
+      1
+    ]
+  ],
+  "R58": [
+    "Resistor_SMD:R_0603_1608Metric",
+    "100k",
+    "c9f9c8c4-4f1d-5d0e-a014-0094fa506d83",
+    [
+      99.95,
+      57.8,
+      90,
+      1
+    ]
+  ],
+  "R61": [
+    "Resistor_SMD:R_0603_1608Metric",
+    "1M",
+    "faf71a74-cae8-55ac-8cb5-e9ed50ae09b3",
+    [
+      99.6,
+      54.75,
+      -90,
+      0
+    ]
+  ],
+  "R59": [
+    "Resistor_SMD:R_0603_1608Metric",
+    "6.49k 1%",
+    "c8b7a048-d65c-580d-8e3f-e1cc9100b486",
+    [
+      65,
+      54.9,
+      90,
+      1
+    ]
+  ],
+  "R60": [
+    "Resistor_SMD:R_0603_1608Metric",
+    "330R 1%",
+    "7bca1e71-1b9f-5e69-85ba-15271695c264",
+    [
+      62.7,
+      54.9,
+      90,
+      1
+    ]
+  ],
+  "RT1": [
+    "PortableDAC:NTC_Leads_P2mm",
+    "10k 1% B3950 isolated cell NTC",
+    "b7f62618-f236-541f-8561-abcf5770dbf1",
+    [
+      62.6,
+      51.75,
+      0,
+      0
+    ]
+  ]
+}

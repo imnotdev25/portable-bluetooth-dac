@@ -1,0 +1,6 @@
+Manifest OK
+ZIP and all 12 CAM files match after timestamp normalization
+BOM, placement, IPC and assembly match
+Missing set() Extra set() Counter({'top': 51, 'bottom': 41})
+Sourcing BOM and placement values/packages OK
+Workbook engineering entries, buying quantities, footprints and owned coverage OK

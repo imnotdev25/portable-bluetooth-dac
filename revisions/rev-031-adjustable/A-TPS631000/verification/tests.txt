@@ -1,0 +1,21 @@
+Found 0 violations
+Saved ERC Report to verification/erc.rpt
+Wrote bill of materials to 'bom.csv'.
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to verification/drc.json
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to verification/refill.json
+Wrote position data to 'verification/placement.csv'.
+PASS: 44 signal nets, including both complete audio chains, flash, power and L1.
+PASS power, charger, audio, Robu BOM URLs and polarity nets. 106 placed, TEMP grounded, R48 omitted.
+V3V3 TPS631000DRLR nominal 3.300 V, 1% divider corners 3.245 to 3.357 V
+SYS 4.00 V input at 85% efficiency, 500/650 mA out -> 485/631 mA
+SYS 3.60 V input at 85% efficiency, 500/650 mA out -> 539/701 mA
+SYS 3.15 V input at 85% efficiency, 500/650 mA out -> 616/801 mA
+SYS 3.00 V input at 85% efficiency, 500/650 mA out -> 647/841 mA
+SYS 2.50 V input at 85% efficiency, 500/650 mA out -> 776/1009 mA
+PASS: cold/USB boot, held wake, short taps, bounce/hysteresis, exact 2 s boundary, timer wrap
