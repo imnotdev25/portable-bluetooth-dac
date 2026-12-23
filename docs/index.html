@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Hardware, ESP32 firmware, and enclosure documentation for the Portable Bluetooth DAC.">
+  <title>Portable Bluetooth DAC · Documentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">Portable Bluetooth DAC</a>
+    <nav aria-label="Documentation">
+      <a href="#hardware">Hardware</a>
+      <a href="#firmware">Firmware</a>
+      <a href="#case">Case</a>
+      <a href="https://github.com/imnotdev25/portable-bluetooth-dac">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Portable Bluetooth DAC</h1>
+      <p class="lede">Build and revision notes for an ESP32 headphone DAC with a rechargeable battery and a printable case.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/imnotdev25/portable-bluetooth-dac/releases">Download firmware</a>
+        <a class="button secondary" href="https://github.com/imnotdev25/portable-bluetooth-dac/blob/main/docs/project-guide.md">Project guide</a>
+      </div>
+    </div>
+    <img src="assets/pcb.png" width="1450" height="900" alt="KiCad render of the Rev 033A two-layer PCB">
+  </section>
+  <section id="hardware">
+    <h2>Hardware</h2>
+    <p>Rev 033A uses a 65 × 35 mm two-layer board. The ESP32 sends stereo I²S to a PCM5102A DAC. A TPA6138A2 amplifier drives the 2.5 mm headphone socket.</p>
+    <dl class="specs">
+      <div><dt>Processor</dt><dd>ESP32-WROOM-32E-N4</dd></div>
+      <div><dt>Power</dt><dd>Single-cell LiPo, 5 V USB-C charging</dd></div>
+      <div><dt>Controls</dt><dd>POWER, PAIR, internal 3.3 V UART</dd></div>
+    </dl>
+    <p>The board has passed the recorded geometry checks. Connector fit, charging limits, and low-battery operation still require hardware validation.</p>
+    <div class="links">
+      <a href="https://github.com/imnotdev25/portable-bluetooth-dac/tree/main/pcb-revisions/rev-033A-pcb-lab">KiCad, BOM and review Gerbers</a>
+      <a href="https://github.com/imnotdev25/portable-bluetooth-dac/tree/main/pcb-revisions">PCB revision archive</a>
+    </div>
+  </section>
+  <section id="firmware">
+    <h2>ESP32 firmware</h2>
+    <p>Classic Bluetooth A2DP receives audio. Wi-Fi and BLE stay off. Firmware requests Bluetooth modem sleep and switches the audio rail off when entering deep sleep.</p>
+    <dl class="specs">
+      <div><dt>POWER</dt><dd>Tap to wake. Hold for two seconds and release to sleep.</dd></div>
+      <div><dt>PAIR</dt><dd>Opens a two-minute discovery window.</dd></div>
+      <div><dt>Idle timeout</dt><dd>Five minutes without audio or button activity.</dd></div>
+    </dl>
+    <h3>Flash the full image</h3>
+    <p>Use the internal 3.3 V UART header. Cross TX and RX, connect ground, and enter ROM flashing mode with BOOT and RESET. The full image contains the matching bootloader and partition table.</p>
+    <pre><code>python -m esptool --chip esp32 --port /dev/ttyUSB0   write_flash 0x0 portable-dac-rev033a-esp32-full.bin</code></pre>
+    <p>Replace the serial path with the device you are using. Build and power-button tests are automated. Playback, standby current, and battery life still need bench measurements.</p>
+    <div class="links">
+      <a href="https://github.com/imnotdev25/portable-bluetooth-dac/releases">Binaries and checksums</a>
+      <a href="https://github.com/imnotdev25/portable-bluetooth-dac/tree/main/firmware">Firmware source and build instructions</a>
+    </div>
+  </section>
+  <section id="case">
+    <h2>Printable enclosure</h2>
+    <div class="case-grid">
+      <div>
+        <p>The current shell measures <strong>75 × 51.1 × 22 mm</strong>. The 9 mm pack sits underneath the PCB. Two button caps, four vents, and bottom-entry M3 fasteners leave a clean top.</p>
+        <p>Print a base, a lid, and two caps. Open the supplied 3MF in Bambu Studio and select your printer and PETG profile. Dry-fit the board and verify the insulation and connector clearance before fitting the battery.</p>
+        <div class="links">
+          <a href="https://github.com/imnotdev25/portable-bluetooth-dac/tree/main/case-revisions/enclosure-033A-stacked-22">3MF, STL and OpenSCAD files</a>
+          <a href="https://github.com/imnotdev25/portable-bluetooth-dac/tree/main/case-revisions">Enclosure revision archive</a>
+        </div>
+      </div>
+      <img src="assets/case.png" width="1200" height="1040" loading="lazy" alt="Exploded CAD render of the case, lid and two button caps">
+    </div>
+    <img class="section-image" src="assets/battery-stack.png" width="1120" height="510" loading="lazy" alt="Section drawing of the battery mounted directly beneath the PCB">
+  </section>
+</main>
+<footer class="wrap footer"><a href="https://github.com/imnotdev25/portable-bluetooth-dac">Source repository</a></footer>
+</body>
+</html>

@@ -20,6 +20,8 @@ This PlatformIO Arduino project targets the **4 MB ESP32-WROOM-32E-N4** on the R
 - Hold POWER for two seconds to mute. Release it to stop I²S, switch off the audio rail and enter deep sleep.
 - The PCB inhibits playback while USB charging input is present. For flashing and initial playback checks, use the board's documented simulator setup. The UART header and BOOT/RESET are under the enclosure lid.
 
+- Wi-Fi stays uninitialized and the Bluetooth controller runs in Classic-only mode. Firmware requests Bluetooth modem sleep, stops advertising when the pairing window closes, and enters deep sleep after five minutes without incoming audio or button activity. Deep sleep shuts off the switched audio rail. Measure current draw on hardware to quantify savings.
+
 ## Build or flash
 
 Install the pinned tools in an environment and build from the repository root.

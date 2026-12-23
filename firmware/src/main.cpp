@@ -2,6 +2,7 @@
 #include <BluetoothA2DPSink.h>
 #include <driver/gpio.h>
 #include <driver/rtc_io.h>
+#include <esp_bt.h>
 #include <esp_sleep.h>
 
 #include "power_button.h"
@@ -19,8 +20,20 @@ constexpr uint32_t pairWindowMs = 120000;
 constexpr uint32_t unmuteDelayMs = 120;
 constexpr uint32_t frameTimeoutMs = 250;
 constexpr uint32_t buttonDebounceMs = 40;
+constexpr uint32_t idleStandbyMs = 5 * 60 * 1000;
 
-BluetoothA2DPSink sink;
+class ClassicAudioSink final : public BluetoothA2DPSink {
+protected:
+    bool bt_start() override {
+        // Arduino's default controller starts in dual mode. A2DP needs Classic only.
+        esp_bt_controller_config_t config = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
+        config.mode = ESP_BT_MODE_CLASSIC_BT;
+        return esp_bt_controller_init(&config) == ESP_OK &&
+               esp_bt_controller_enable(ESP_BT_MODE_CLASSIC_BT) == ESP_OK;
+    }
+};
+
+ClassicAudioSink sink;
 dac_button powerButton;
 portMUX_TYPE audioLock = portMUX_INITIALIZER_UNLOCKED;
 
@@ -37,6 +50,7 @@ AudioState audio;
 bool started = false;
 bool pairing = false;
 uint32_t pairingSince = 0;
+uint32_t lastActivity = 0;
 bool pairSample = false;
 bool pairStable = false;
 uint32_t pairChanged = 0;
@@ -97,6 +111,7 @@ void muteForShutdown() {
 void openPairingWindow() {
     sink.set_discoverability(ESP_BT_GENERAL_DISCOVERABLE);
     pairingSince = millis();
+    lastActivity = pairingSince;
     pairing = true;
     Serial.println("Pairing available for 2 minutes: Portable DAC");
 }
@@ -118,7 +133,14 @@ void startPlayer() {
     sink.set_on_connection_state_changed(connectionChanged);
     sink.set_on_audio_state_changed(audioChanged);
     sink.set_on_data_received(receivedAudio);
+    // Wi-Fi is never initialized. The only radio client is the Classic BT sink.
     sink.start("Portable DAC", false);
+    if (esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED) {
+        const esp_err_t sleepStatus = esp_bt_sleep_enable();
+        if (sleepStatus != ESP_OK) {
+            Serial.printf("Bluetooth modem sleep status: %s\n", esp_err_to_name(sleepStatus));
+        }
+    }
     sink.set_volume(25);  // Conservative startup level. Adjust on the source device.
     started = true;
     openPairingWindow();
@@ -143,7 +165,7 @@ void pollPairButton(bool connected, uint32_t now) {
     }
 }
 
-void updatePlayer() {
+bool updatePlayer() {
     portENTER_CRITICAL(&audioLock);
     const uint32_t now = millis();
     const bool playing = audio.connected && audio.streaming && audio.receiving &&
@@ -165,7 +187,9 @@ void updatePlayer() {
     const bool showStatus = connected || pairing;
     digitalWrite(DAC_STATUS_LED_GPIO,
                  dac_status_led_level(showStatus, connected, playing, now - ledStateSince));
+    if (playing || digitalRead(powerPin) == LOW) lastActivity = now;
     pollPairButton(connected, now);
+    return !pairing && uint32_t(millis() - lastActivity) >= idleStandbyMs;
 }
 
 [[noreturn]] void enterStandby() {
@@ -198,6 +222,9 @@ void loop() {
         case DAC_SLEEP: enterStandby();
         case DAC_NONE: break;
     }
-    if (started && powerButton.phase != DAC_OFF_RELEASE) updatePlayer();
+    if (started && powerButton.phase == DAC_ACTIVE && updatePlayer()) {
+        Serial.println("Five minutes idle. Entering standby.");
+        enterStandby();
+    }
     delay(10);
 }
