@@ -5,6 +5,7 @@
 #include <esp_bt.h>
 #include <esp_sleep.h>
 
+#include "cue_output.h"
 #include "power_button.h"
 #include "status_led.h"
 
@@ -23,6 +24,9 @@ constexpr uint32_t buttonDebounceMs = 40;
 constexpr uint32_t idleStandbyMs = 5 * 60 * 1000;
 
 class ClassicAudioSink final : public BluetoothA2DPSink {
+public:
+    using BluetoothA2DPSink::BluetoothA2DPSink;
+
 protected:
     bool bt_start() override {
         // Arduino's default controller starts in dual mode. A2DP needs Classic only.
@@ -33,7 +37,8 @@ protected:
     }
 };
 
-ClassicAudioSink sink;
+CueOutput output(mutePin);
+ClassicAudioSink sink(output);
 dac_button powerButton;
 portMUX_TYPE audioLock = portMUX_INITIALIZER_UNLOCKED;
 
@@ -108,12 +113,13 @@ void muteForShutdown() {
     digitalWrite(DAC_STATUS_LED_GPIO, LOW);
 }
 
-void openPairingWindow() {
+void openPairingWindow(bool audible = true) {
     sink.set_discoverability(ESP_BT_GENERAL_DISCOVERABLE);
     pairingSince = millis();
     lastActivity = pairingSince;
     pairing = true;
     Serial.println("Pairing available for 2 minutes: Portable DAC");
+    if (audible) output.play(Cue::Pairing);
 }
 
 void startPlayer() {
@@ -143,7 +149,8 @@ void startPlayer() {
     }
     sink.set_volume(25);  // Conservative startup level. Adjust on the source device.
     started = true;
-    openPairingWindow();
+    output.play(Cue::PowerOn);
+    openPairingWindow(false);
 }
 
 void pollPairButton(bool connected, uint32_t now) {
@@ -179,9 +186,17 @@ bool updatePlayer() {
     static bool previousConnected = false;
     static bool previousPlaying = false;
     static uint32_t ledStateSince = 0;
-    if (connected != previousConnected || playing != previousPlaying) {
+    if (connected != previousConnected) {
+        if (!playing) output.play(connected ? Cue::Connected : Cue::Disconnected);
+        if (connected) {
+            sink.set_discoverability(ESP_BT_NON_DISCOVERABLE);
+            pairing = false;
+        }
         ledStateSince = now;
         previousConnected = connected;
+    }
+    if (playing != previousPlaying) {
+        ledStateSince = now;
         previousPlaying = playing;
     }
     const bool showStatus = connected || pairing;
@@ -195,6 +210,8 @@ bool updatePlayer() {
 [[noreturn]] void enterStandby() {
     muteForShutdown();
     if (started) {
+        // Preserve the end of a music stream rather than cutting across it with a cue.
+        output.play(Cue::PowerOff);
         delay(30);  // Give the DAC time to ramp down before removing I²S clocks.
         sink.end(false);
     }

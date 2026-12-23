@@ -53,6 +53,13 @@
       <div><dt>PAIR</dt><dd>Opens a two-minute discovery window.</dd></div>
       <div><dt>Idle timeout</dt><dd>Five minutes without audio or button activity.</dd></div>
     </dl>
+    <h3>Pair a phone or computer</h3>
+    <ol>
+      <li>Tap POWER and listen for the rising startup tone.</li>
+      <li>In Bluetooth settings select <strong>Portable DAC</strong>. Discovery stays open for two minutes. Select Portable DAC as the media output and start at a low volume.</li>
+      <li>Tap PAIR to disconnect the current device and reopen discovery. For a stale pairing, forget it in the source device’s settings and pair again.</li>
+    </ol>
+    <p>Short tones signal power-on, pairing, connection, disconnection and idle shutdown. A low-battery sound needs a battery-sense signal. Rev 033A has a hardware cutoff and no battery-sense input on the ESP32.</p>
     <h3>Flash the full image</h3>
     <p>Use the internal 3.3 V UART header. Cross TX and RX, connect ground, and enter ROM flashing mode with BOOT and RESET. The full image contains the matching bootloader and partition table.</p>
     <pre><code>python -m esptool --chip esp32 --port /dev/ttyUSB0   write_flash 0x0 portable-dac-rev033a-esp32-full.bin</code></pre>

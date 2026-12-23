@@ -13,14 +13,28 @@ This PlatformIO Arduino project targets the **4 MB ESP32-WROOM-32E-N4** on the R
 | UART TX, RX | 1, 3 | Serial flashing through the PCB header |
 | BOOT | 0 | Manual ROM bootloader entry with RESET |
 
-## Behavior
+## Pair a phone, tablet, or computer
 
-- Cold boot or recovery enters standby after POWER is released. Tap POWER to wake and open a two-minute discovery window. Tap PAIR to reopen the window. If a source is connected, PAIR disconnects it first.
-- The audio rail starts muted. Firmware waits for incoming frames before unmuting and mutes again on pause, disconnect or frame timeout.
-- Hold POWER for two seconds to mute. Release it to stop I²S, switch off the audio rail and enter deep sleep.
-- The PCB inhibits playback while USB charging input is present. For flashing and initial playback checks, use the board's documented simulator setup. The UART header and BOOT/RESET are under the enclosure lid.
+1. Tap **POWER**. Wait for the rising power-on tone. The DAC advertises as **Portable DAC** over Bluetooth Classic for two minutes.
+2. Open your device's Bluetooth settings and select **Portable DAC**. The firmware exposes the standard A2DP sink service for stereo audio. Select the DAC as your media output if the device keeps routing audio to its speakers.
+3. Start playback at a low volume. The firmware starts muted and waits for actual audio frames before unmuting the DAC and amplifier.
+4. For a different device, press **PAIR**. The DAC disconnects the current source and opens discovery again. If an old pairing fails, use **Forget This Device** on the source and pair again. Previously paired devices can select the DAC from their saved Bluetooth list after it wakes.
 
-- Wi-Fi stays uninitialized and the Bluetooth controller runs in Classic-only mode. Firmware requests Bluetooth modem sleep, stops advertising when the pairing window closes, and enters deep sleep after five minutes without incoming audio or button activity. Deep sleep shuts off the switched audio rail. Measure current draw on hardware to quantify savings.
+| Cue | Meaning |
+|---|---|
+| Rising two tones | Power-on |
+| Two equal tones | Pairing requested while the audio bus is idle |
+| Rising connection tone | Connected |
+| Falling tone | Disconnected |
+| Low falling two tones | Shutting down from idle |
+
+Cues use short synthesized tones through the headphone output. Cues yield to an active stream. Rev 033A has a hardware undervoltage cutoff, with no battery ADC or early low-battery signal routed to the ESP32. Battery percentage and a low-battery sound require a sense input on a later hardware revision.
+
+## Power behavior
+
+- Cold power-up or recovery enters standby. Tap POWER to wake. Hold POWER for two seconds to mute and release to stop audio and enter deep sleep.
+- Wi-Fi stays uninitialized and the controller runs in Classic-only mode. Firmware requests Bluetooth modem sleep, closes discovery when a device connects or the pairing window ends, and sleeps after five minutes without audio or button activity. Deep sleep switches the audio rail off.
+- The PCB inhibits playback while USB charging input is present. For initial checks use the documented simulator setup. The UART header and BOOT/RESET are under the lid.
 
 ## Build or flash
 
