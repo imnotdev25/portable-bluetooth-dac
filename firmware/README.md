@@ -33,7 +33,7 @@ Cues use short synthesized tones through the headphone output. Cues yield to an 
 ## Power behavior
 
 - Cold power-up or recovery enters standby. Tap POWER to wake. Hold POWER for two seconds to mute and release to stop audio and enter deep sleep.
-- Wi-Fi stays uninitialized and the controller runs in Classic-only mode. Firmware requests Bluetooth modem sleep, closes discovery when a device connects or the pairing window ends, and sleeps after five minutes without audio or button activity. Deep sleep switches the audio rail off.
+- Wi-Fi stays uninitialized and the controller runs in Classic-only mode. Firmware requests Bluetooth modem sleep, closes discovery when a device connects or the pairing window ends, and enters deep sleep after **two minutes without a connection** or **five minutes connected without audio**. A pairing window is allowed to finish before standby, and active playback keeps the DAC awake. Deep sleep switches the audio rail off. The firmware build fails if Wi-Fi startup, station or AP control, or scan code is linked.
 - The PCB inhibits playback while USB charging input is present. For initial checks use the documented simulator setup. The UART header and BOOT/RESET are under the lid.
 
 ## Build or flash
@@ -43,6 +43,7 @@ Install the pinned tools in an environment and build from the repository root.
 ```sh
 python -m pip install -r firmware/requirements-build.txt
 pio run --project-dir firmware -e rev033a
+bash firmware/tools/check-radio.sh
 bash firmware/tools/package-release.sh
 ```
 

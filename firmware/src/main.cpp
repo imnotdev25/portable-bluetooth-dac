@@ -6,6 +6,7 @@
 #include <esp_sleep.h>
 
 #include "cue_output.h"
+#include "idle_timer.h"
 #include "power_button.h"
 #include "status_led.h"
 
@@ -17,11 +18,10 @@ constexpr int pairPin = 32;
 constexpr int bitClockPin = 25;
 constexpr int wordClockPin = 26;
 constexpr int dataOutPin = 27;
-constexpr uint32_t pairWindowMs = 120000;
+constexpr uint32_t pairWindowMs = DAC_UNPAIRED_SLEEP_MS;
 constexpr uint32_t unmuteDelayMs = 120;
 constexpr uint32_t frameTimeoutMs = 250;
 constexpr uint32_t buttonDebounceMs = 40;
-constexpr uint32_t idleStandbyMs = 5 * 60 * 1000;
 
 class ClassicAudioSink final : public BluetoothA2DPSink {
 public:
@@ -55,7 +55,7 @@ AudioState audio;
 bool started = false;
 bool pairing = false;
 uint32_t pairingSince = 0;
-uint32_t lastActivity = 0;
+dac_idle standbyTimer{};
 bool pairSample = false;
 bool pairStable = false;
 uint32_t pairChanged = 0;
@@ -116,7 +116,7 @@ void muteForShutdown() {
 void openPairingWindow(bool audible = true) {
     sink.set_discoverability(ESP_BT_GENERAL_DISCOVERABLE);
     pairingSince = millis();
-    lastActivity = pairingSince;
+    dac_idle_touch(&standbyTimer, pairingSince);
     pairing = true;
     Serial.println("Pairing available for 2 minutes: Portable DAC");
     if (audible) output.play(Cue::Pairing);
@@ -164,6 +164,7 @@ void pollPairButton(bool connected, uint32_t now) {
         if (down) {
             if (connected) sink.disconnect();
             openPairingWindow();
+            return;
         }
     }
     if (pairing && now - pairingSince >= pairWindowMs) {
@@ -202,9 +203,9 @@ bool updatePlayer() {
     const bool showStatus = connected || pairing;
     digitalWrite(DAC_STATUS_LED_GPIO,
                  dac_status_led_level(showStatus, connected, playing, now - ledStateSince));
-    if (playing || digitalRead(powerPin) == LOW) lastActivity = now;
     pollPairButton(connected, now);
-    return !pairing && uint32_t(millis() - lastActivity) >= idleStandbyMs;
+    const bool buttonDown = digitalRead(powerPin) == LOW || digitalRead(pairPin) == LOW;
+    return dac_idle_tick(&standbyTimer, millis(), connected, playing, pairing, buttonDown);
 }
 
 [[noreturn]] void enterStandby() {
@@ -240,7 +241,7 @@ void loop() {
         case DAC_NONE: break;
     }
     if (started && powerButton.phase == DAC_ACTIVE && updatePlayer()) {
-        Serial.println("Five minutes idle. Entering standby.");
+        Serial.println("Idle timeout. Entering standby.");
         enterStandby();
     }
     delay(10);
